@@ -1,0 +1,85 @@
+﻿@model LinkUpPro.Core.Application.ViewModels.SolicitudAmistad.NuevaSolicitudViewModel
+@{
+    ViewData["Title"] = "Nueva solicitud de amistad";
+    Layout = "_Layout";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-person-plus"></i> Nueva solicitud de amistad</h5>
+    </div>
+    <div class="card-body">
+
+        <!-- Buscador -->
+        <form asp-action="Nueva" method="get" class="mb-4">
+            <div class="input-group">
+                <input type="text" name="busqueda" value="@Model.BusquedaNombreUsuario"
+                       class="form-control" placeholder="Buscar por nombre de usuario..." />
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+                <a asp-action="Nueva" class="btn btn-outline-secondary">
+                    <i class="bi bi-x"></i> Limpiar
+                </a>
+            </div>
+        </form>
+
+        <!-- Listado de usuarios disponibles -->
+        @if (!Model.UsuariosDisponibles.Any())
+        {
+            <div class="alert alert-info">
+                @if (!string.IsNullOrWhiteSpace(Model.BusquedaNombreUsuario))
+                {
+                    <span>No se encontraron usuarios disponibles con el nombre ingresado.</span>
+                }
+                else
+                {
+                    <span>No existen usuarios disponibles para enviar una solicitud de amistad.</span>
+                }
+            </div>
+        }
+        else
+        {
+            <form asp-action="EnviarSolicitud" method="post">
+                @Html.AntiForgeryToken()
+                <div class="list-group mb-3">
+                    @foreach (var u in Model.UsuariosDisponibles)
+                    {
+                        <label class="list-group-item list-group-item-action d-flex gap-3
+                            align-items-center" style="cursor:pointer;">
+                            <input type="radio" name="usuarioSeleccionadoId"
+                                   value="@u.Id" class="form-check-input mt-0" />
+                            @if (!string.IsNullOrEmpty(u.FotoPerfil))
+                            {
+                                <img src="/@u.FotoPerfil" class="rounded-circle"
+                                     width="42" height="42" style="object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <div class="rounded-circle bg-primary text-white d-flex
+                                    align-items-center justify-content-center flex-shrink-0"
+                                     style="width:42px;height:42px;">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                            }
+                            <div>
+                                <div class="fw-bold">@u.Nombre @u.Apellido</div>
+                                <div class="text-muted small">@@@u.NombreUsuario</div>
+                                <div class="text-muted small">@u.AmigosEnComun amigos en común</div>
+                            </div>
+                        </label>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left-short"></i> Volver atrás
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i> Enviar solicitud
+                    </button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

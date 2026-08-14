@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Eliminar del historial";
+    Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0"><i class="bi bi-trash"></i> Eliminar del historial</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            ¿Está seguro que desea eliminar esta solicitud de su historial?
+        </div>
+        <div class="d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle"></i> Cancelar
+            </a>
+            <form asp-action="EliminarHistorialConfirmado"
+                  asp-route-id="@ViewBag.SolicitudId" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-secondary">
+                    <i class="bi bi-trash"></i> Eliminar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

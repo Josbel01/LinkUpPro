@@ -1,0 +1,90 @@
+﻿@{
+    ViewData["Title"] = "Resultado";
+    Layout = "_Layout";
+    int partidaId = ViewBag.PartidaId;
+    bool gane = ViewBag.Gane;
+    var misAtaques = ViewBag.MisAtaques as
+        List<LinkUpPro.Core.Application.DTOs.Battleship.AtaqueDto> ?? [];
+    var misBarcos = ViewBag.MisBarcos as
+        List<LinkUpPro.Core.Application.DTOs.Battleship.BarcoDto> ?? [];
+    string oponenteNombre = ViewBag.OponenteNombreUsuario ?? "";
+}
+
+<div class="alert @(gane ? "alert-success" : "alert-danger") text-center mb-4">
+    <div class="fs-2">@(gane ? "🏆 ¡Victoria!" : "💀 Derrota")</div>
+    <div>
+        @(gane ? "Hundiste todos los barcos del oponente."
+               : "Tu oponente hundió todos tus barcos.")
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+    <a asp-action="VerTableroOponente" asp-route-id="@partidaId"
+       class="btn btn-outline-primary">
+        <i class="bi bi-eye"></i> Ver tablero de @oponenteNombre
+    </a>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left-short"></i> Volver
+    </a>
+</div>
+
+<h5 class="mb-3">Mi tablero de ataque</h5>
+<div class="d-flex gap-3 mb-3 small">
+    <span><span class="badge bg-success">&#9632;</span> Agua</span>
+    <span><span class="badge bg-danger">&#9632;</span> Acierto</span>
+</div>
+
+<div class="overflow-auto mb-4">
+    <table class="table table-bordered table-sm text-center"
+           style="max-width:540px;table-layout:fixed;">
+        <tbody>
+            @for (int f = 0; f < 12; f++)
+            {
+                <tr>
+                    @for (int c = 0; c < 12; c++)
+                    {
+                        var ataque = misAtaques.FirstOrDefault(a => a.Fila == f && a.Columna == c);
+                        string bg = ataque != null
+                            ? (ataque.Acertado ? "#dc3545" : "#198754") : "#f8f9fa";
+                        string icon = ataque != null
+                            ? (ataque.Acertado ? "bi-x-lg text-white" : "bi-droplet text-white") : "";
+
+                        <td style="width:40px;height:40px;background:@bg;">
+                            @if (!string.IsNullOrEmpty(icon))
+                            {
+                                <i class="bi @icon" style="font-size:0.9rem;"></i>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h5 class="mb-3">Mi tablero de posicionamiento</h5>
+<div class="overflow-auto">
+    <table class="table table-bordered table-sm text-center"
+           style="max-width:540px;table-layout:fixed;">
+        <tbody>
+            @for (int f = 0; f < 12; f++)
+            {
+                <tr>
+                    @for (int c = 0; c < 12; c++)
+                    {
+                        bool tieneBarco = misBarcos
+                            .Any(b => b.Posiciones.Any(p => p.Fila == f && p.Columna == c));
+                        string bg = tieneBarco ? "#0d6efd" : "#f8f9fa";
+
+                        <td style="width:40px;height:40px;background:@bg;">
+                            @if (tieneBarco)
+                            {
+                                <i class="bi bi-ship text-white" style="font-size:0.9rem;"></i>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

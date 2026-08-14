@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Cancelar solicitud";
+    Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="bi bi-slash-circle"></i> Cancelar solicitud</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            ¿Está seguro que desea cancelar la solicitud de amistad enviada a
+            <strong>@ViewBag.NombreUsuarioReceptor</strong>?
+        </div>
+        <div class="d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left-short"></i> Volver atrás
+            </a>
+            <form asp-action="CancelarConfirmado" asp-route-id="@ViewBag.SolicitudId" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-warning">
+                    Cancelar solicitud
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

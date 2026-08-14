@@ -1,0 +1,203 @@
+﻿@model LinkUpPro.Core.Application.ViewModels.Perfil.PerfilViewModel
+@{
+    ViewData["Title"] = "Mi Perfil";
+    Layout = "_Layout";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-person-circle"></i> Mi Perfil</h5>
+    </div>
+    <div class="card-body">
+
+        @Html.ValidationSummary(false, "", new { @class = "alert alert-danger" })
+
+        <!-- Foto actual -->
+        <div class="text-center mb-4">
+            @if (!string.IsNullOrEmpty(Model.FotoPerfilActual))
+            {
+                <img src="/@Model.FotoPerfilActual" class="rounded-circle"
+                     width="100" height="100" style="object-fit:cover;" />
+            }
+            else
+            {
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center
+                    justify-content-center mx-auto"
+                     style="width:100px;height:100px;font-size:3rem;">
+                    <i class="bi bi-person"></i>
+                </div>
+            }
+        </div>
+
+        <form asp-action="Index" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <!-- Datos de solo lectura -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label text-muted small">Nombre de usuario</label>
+                    <input type="text" class="form-control bg-light"
+                           value="@Model.NombreUsuario" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-muted small">Correo electrónico</label>
+                    <input type="text" class="form-control bg-light"
+                           value="@Model.Email" readonly />
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Datos editables -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Nombre" class="form-label">Nombre</label>
+                    <input class="form-control" asp-for="Nombre" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Apellido" class="form-label">Apellido</label>
+                    <input class="form-control" asp-for="Apellido" />
+                    <span asp-validation-for="Apellido" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Telefono" class="form-label">Teléfono</label>
+                <input class="form-control" asp-for="Telefono"
+                       placeholder="809-555-1234" />
+                <span asp-validation-for="Telefono" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NuevaFoto" class="form-label">
+                    Foto de perfil
+                    <span class="text-muted small">(opcional)</span>
+                </label>
+                <input class="form-control" asp-for="NuevaFoto"
+                       accept=".jpg,.jpeg,.png,.webp" />
+                <span asp-validation-for="NuevaFoto" class="text-danger"></span>
+                <div class="form-text">
+                    Formatos: .jpg, .jpeg, .png, .webp — Máximo 5 MB.
+                    Si no selecciona una nueva, se conserva la actual.
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Cambio de contraseña -->
+            <div class="mb-2">
+                <h6 class="text-muted">
+                    Cambio de contraseña
+                    <span class="text-muted small">(opcional — deja vacío para no cambiar)</span>
+                </h6>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PasswordActual" class="form-label">Contraseña actual</label>
+                <div class="input-group">
+                    <input class="form-control" asp-for="PasswordActual"
+                           id="pwActual" placeholder="Tu contraseña actual" />
+                    <button class="btn btn-outline-secondary" type="button"
+                            onclick="togglePw('pwActual', 'eyePwActual')">
+                        <i class="bi bi-eye" id="eyePwActual"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="PasswordActual" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NuevoPassword" class="form-label">Nueva contraseña</label>
+                <div class="input-group">
+                    <input class="form-control" asp-for="NuevoPassword"
+                           id="pwNuevo" placeholder="Mínimo 8 caracteres" />
+                    <button class="btn btn-outline-secondary" type="button"
+                            onclick="togglePw('pwNuevo', 'eyePwNuevo')">
+                        <i class="bi bi-eye" id="eyePwNuevo"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="NuevoPassword" class="text-danger"></span>
+                <!-- Indicador de fortaleza -->
+                <div id="strengthBar" class="mt-2" style="display:none;">
+                    <div class="progress" style="height:6px;">
+                        <div id="strengthProgress" class="progress-bar"
+                             role="progressbar" style="width:0%"></div>
+                    </div>
+                    <small id="strengthText" class="fw-bold"></small>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ConfirmarPassword" class="form-label">
+                    Confirmar nueva contraseña
+                </label>
+                <div class="input-group">
+                    <input class="form-control" asp-for="ConfirmarPassword"
+                           id="pwConfirm" placeholder="Repite la nueva contraseña" />
+                    <button class="btn btn-outline-secondary" type="button"
+                            onclick="togglePw('pwConfirm', 'eyePwConfirm')">
+                        <i class="bi bi-eye" id="eyePwConfirm"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmarPassword" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-controller="Home" asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left-short"></i> Volver atrás
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-floppy2"></i> Guardar cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePw(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        }
+
+        document.getElementById('pwNuevo').addEventListener('input', function () {
+            const val = this.value;
+            const bar = document.getElementById('strengthBar');
+            const progress = document.getElementById('strengthProgress');
+            const text = document.getElementById('strengthText');
+            if (val.length === 0) { bar.style.display = 'none'; return; }
+            bar.style.display = 'block';
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[a-z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+            if (score <= 2) {
+                progress.style.width = '33%';
+                progress.className = 'progress-bar bg-danger';
+                text.textContent = 'Débil';
+                text.className = 'fw-bold text-danger';
+            } else if (score <= 4) {
+                progress.style.width = '66%';
+                progress.className = 'progress-bar bg-warning';
+                text.textContent = 'Media';
+                text.className = 'fw-bold text-warning';
+            } else {
+                progress.style.width = '100%';
+                progress.className = 'progress-bar bg-success';
+                text.textContent = 'Fuerte';
+                text.className = 'fw-bold text-success';
+            }
+        });
+    </script>
+}

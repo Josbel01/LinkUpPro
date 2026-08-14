@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "Rendirse";
+    Layout = "_Layout";
+    int partidaId = ViewBag.PartidaId;
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="bi bi-flag"></i> Rendirse</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            ¿Está seguro que desea rendirse? El oponente será declarado ganador.
+        </div>
+        <div class="d-flex justify-content-between">
+            <a asp-action="Ataque" asp-route-id="@partidaId"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle"></i> Cancelar
+            </a>
+            <form asp-action="RendirseConfirmado" asp-route-id="@partidaId" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-flag-fill"></i> Aceptar (rendirse)
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

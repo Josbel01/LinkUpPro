@@ -1,0 +1,94 @@
+﻿@model LinkUpPro.Core.Application.ViewModels.Usuario.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    Layout = "_LayoutAnonymous";
+}
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        <h5 class="text-center mb-0">
+            <i class="bi bi-door-open"></i> Iniciar sesión
+        </h5>
+    </div>
+    <div class="card-body">
+
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+        @if (TempData["MensajeInactividad"] != null)
+        {
+            <div class="alert alert-warning">
+                <i class="bi bi-clock"></i> @TempData["MensajeInactividad"]
+            </div>
+        }
+
+        <form asp-controller="Login" asp-action="Index" method="POST">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="NombreUsuario" class="form-label">Nombre de usuario</label>
+                <input class="form-control" asp-for="NombreUsuario" placeholder="Ingresa tu nombre de usuario" />
+                <span asp-validation-for="NombreUsuario" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Contraseña</label>
+                <div class="input-group">
+                    <input class="form-control" asp-for="Password" id="passwordInput"
+                           placeholder="Ingresa tu contraseña" />
+                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                        <i class="bi bi-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" asp-for="MantenerSesion" id="MantenerSesion" />
+                <label class="form-check-label" for="MantenerSesion">Mantener sesión iniciada</label>
+                <div class="form-text text-muted">
+                    <i class="bi bi-info-circle"></i>
+                    Seleccione esta opción únicamente si está utilizando un dispositivo personal.
+                </div>
+            </div>
+
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+                </button>
+            </div>
+        </form>
+
+        <hr />
+
+        <div class="d-flex flex-column gap-2">
+            <a asp-controller="Login" asp-action="Registro" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-person-plus"></i> Registrarse
+            </a>
+            <a asp-controller="Login" asp-action="SolicitarReset" class="btn btn-outline-warning btn-sm">
+                <i class="bi bi-key"></i> Restablecer contraseña
+            </a>
+            <a asp-controller="Login" asp-action="ReenviarActivacion" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-envelope-arrow-up"></i> Reenviar correo de activación
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Toggle mostrar/ocultar contraseña
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        });
+    </script>
+}

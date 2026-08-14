@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Esperando oponente";
+    Layout = "_Layout";
+    int partidaId = ViewBag.PartidaId;
+    var misBarcos = ViewBag.MisBarcos as
+        List<LinkUpPro.Core.Application.DTOs.Battleship.BarcoDto>;
+}
+
+<div class="alert alert-info text-center">
+    <i class="bi bi-hourglass-split fs-3"></i>
+    <div class="fw-bold mt-2">El otro jugador aún no ha terminado de configurar sus barcos.</div>
+    <div class="text-muted small mt-1">Cuando termine, la partida comenzará automáticamente.</div>
+</div>
+
+<h5 class="mb-3">Tu tablero</h5>
+<div class="overflow-auto mb-4">
+    <table class="table table-bordered table-sm text-center"
+           style="max-width:540px;table-layout:fixed;">
+        <tbody>
+            @for (int f = 0; f < 12; f++)
+            {
+                <tr>
+                    @for (int c = 0; c < 12; c++)
+                    {
+                        bool tieneBarco = misBarcos != null && misBarcos
+                            .Any(b => b.Posiciones.Any(p => p.Fila == f && p.Columna == c));
+
+                        <td style="width:40px;height:40px;
+                            background:@(tieneBarco ? "#0d6efd" : "#e8f4fd");">
+                            @if (tieneBarco)
+                            {
+                                <i class="bi bi-ship text-white" style="font-size:0.9rem;"></i>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left-short"></i> Volver atrás
+</a>

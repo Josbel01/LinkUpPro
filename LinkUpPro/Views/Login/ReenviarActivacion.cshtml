@@ -1,0 +1,34 @@
+﻿@model LinkUpPro.Core.Application.ViewModels.Usuario.ReenviarActivacionViewModel
+@{
+    ViewData["Title"] = "Reenviar activación";
+    Layout = "_LayoutAnonymous";
+}
+
+<div class="card shadow">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="text-center mb-0">
+            <i class="bi bi-envelope-arrow-up"></i> Reenviar correo de activación
+        </h5>
+    </div>
+    <div class="card-body">
+        <form asp-controller="Login" asp-action="ReenviarActivacion" method="POST">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="NombreUsuario" class="form-label">Nombre de usuario</label>
+                <input class="form-control" asp-for="NombreUsuario"
+                       placeholder="Ingresa tu nombre de usuario" />
+                <span asp-validation-for="NombreUsuario" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <a asp-controller="Login" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left-short"></i> Volver atrás
+                </a>
+                <button type="submit" class="btn btn-secondary">
+                    <i class="bi bi-send"></i> Reenviar enlace
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

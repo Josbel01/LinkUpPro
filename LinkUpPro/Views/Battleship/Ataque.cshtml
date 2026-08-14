@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Tablero de ataque";
+    Layout = "_Layout";
+    int partidaId = ViewBag.PartidaId;
+    bool esMiTurno = ViewBag.EsMiTurno;
+    var misAtaques = ViewBag.MisAtaques as
+        List<LinkUpPro.Core.Application.DTOs.Battleship.AtaqueDto> ?? [];
+    string oponenteNombre = ViewBag.OponenteNombreUsuario ?? "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0"><i class="bi bi-crosshair"></i> Tablero de ataque vs @oponenteNombre</h5>
+    <div class="d-flex gap-2">
+        <a asp-action="VerMiTablero" asp-route-id="@partidaId"
+           class="btn btn-sm btn-outline-info">
+            <i class="bi bi-grid"></i> Ver mi tablero
+        </a>
+        <a asp-action="Rendirse" asp-route-id="@partidaId"
+           class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-flag"></i> Rendirse
+        </a>
+    </div>
+</div>
+
+@if (esMiTurno)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-cursor-fill"></i>
+        <strong>Es tu turno.</strong> Haz clic en una celda para atacar.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-hourglass-split"></i>
+        <strong>@oponenteNombre está atacando.</strong> Espera a que termine su turno.
+    </div>
+    <a asp-action="Ataque" asp-route-id="@partidaId"
+       class="btn btn-outline-primary btn-sm mb-3">
+        <i class="bi bi-arrow-clockwise"></i> Refrescar pantalla
+    </a>
+}
+
+<!-- Leyenda -->
+<div class="d-flex gap-3 mb-3 small">
+    <span><span class="badge bg-success">&#9632;</span> Sin barco</span>
+    <span><span class="badge bg-danger">&#9632;</span> Acierto</span>
+    <span><span class="badge bg-light border">&#9632;</span> Sin atacar</span>
+</div>
+
+<!-- Tablero de ataque -->
+<div class="overflow-auto mb-4">
+    <form asp-action="RealizarAtaque" method="post" id="formAtaque">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="partidaId" value="@partidaId" />
+        <input type="hidden" name="fila" id="filaAtaque" />
+        <input type="hidden" name="columna" id="columnaAtaque" />
+    </form>
+
+    <table class="table table-bordered table-sm text-center"
+           style="max-width:540px;table-layout:fixed;">
+        <tbody>
+            @for (int f = 0; f < 12; f++)
+            {
+                <tr>
+                    @for (int c = 0; c < 12; c++)
+                    {
+                        var ataque = misAtaques
+                            .FirstOrDefault(a => a.Fila == f && a.Columna == c);
+
+                        if (ataque != null)
+                        {
+                            <td style="width:40px;height:40px;
+                                background:@(ataque.Acertado ? "#dc3545" : "#198754");
+                                cursor:default;">
+                                <i class="bi @(ataque.Acertado ? "bi-x-lg" : "bi-droplet")
+                                text-white" style="font-size:0.9rem;"></i>
+                            </td>
+                        }
+                        else if (esMiTurno)
+                        {
+                            <td style="width:40px;height:40px;background:#e8f4fd;cursor:pointer;"
+                                onclick="atacar(@f, @c)"
+                                class="celda-ataque"
+                                title="Atacar (@f, @c)">
+                            </td>
+                        }
+                        else
+                        {
+                            <td style="width:40px;height:40px;background:#f8f9fa;
+                                cursor:not-allowed;">
+                            </td>
+                        }
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left-short"></i> Volver
+</a>
+@section Scripts {
+    <script>
+        var esMiTurno = @(esMiTurno ? "true" : "false");
+
+        function atacar(fila, columna) {
+            if (!esMiTurno) return;
+            document.getElementById('filaAtaque').value = fila;
+            document.getElementById('columnaAtaque').value = columna;
+            document.getElementById('formAtaque').submit();
+        }
+
+        document.querySelectorAll('.celda-ataque').forEach(td => {
+            td.addEventListener('mouseenter', function () {
+                this.style.background = '#0d6efd44';
+            });
+            td.addEventListener('mouseleave', function () {
+                this.style.background = '#e8f4fd';
+            });
+        });
+    </script>
+}

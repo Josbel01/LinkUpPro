@@ -1,0 +1,88 @@
+﻿@{
+    ViewData["Title"] = "Seleccionar celda";
+    Layout = "_Layout";
+    int partidaId = ViewBag.PartidaId;
+    int tamanio = ViewBag.Tamanio;
+    var posOcupadas = ViewBag.PosicionesOcupadas as List<int[]> ?? [];
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-grid"></i>
+            Selecciona la celda inicial — Barco de @tamanio posiciones
+        </h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-3">
+            Haz clic en una celda para comenzar a posicionar el barco desde ahí.
+            Las celdas grises ya están ocupadas.
+        </p>
+
+        <form asp-action="SeleccionarCelda" method="post" id="formCelda">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="partidaId" value="@partidaId" />
+            <input type="hidden" name="tamanio" value="@tamanio" />
+            <input type="hidden" name="fila" id="filaInput" />
+            <input type="hidden" name="columna" id="columnaInput" />
+        </form>
+
+        <div class="overflow-auto">
+            <table class="table table-bordered table-sm text-center"
+                   style="max-width:540px; table-layout:fixed;">
+                <tbody>
+                    @for (int f = 0; f < 12; f++)
+                    {
+                        <tr>
+                            @for (int c = 0; c < 12; c++)
+                            {
+                                bool ocupada = posOcupadas.Any(p => p[0] == f && p[1] == c);
+                                if (ocupada)
+                                {
+                                    <td style="width:40px;height:40px;background:#6c757d;
+                                        cursor:not-allowed;" title="Ocupada">
+                                        <i class="bi bi-ship text-white" style="font-size:1rem;"></i>
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td style="width:40px;height:40px;cursor:pointer;
+                                        background:#e8f4fd;"
+                                        onclick="seleccionarCelda(@f, @c)"
+                                        class="celda-disponible"
+                                        title="Fila @f, Columna @c">
+                                    </td>
+                                }
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <a asp-action="SeleccionarBarco" asp-route-id="@partidaId"
+           class="btn btn-outline-secondary mt-3">
+            <i class="bi bi-arrow-left-short"></i> Volver
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function seleccionarCelda(fila, columna) {
+            document.getElementById('filaInput').value = fila;
+            document.getElementById('columnaInput').value = columna;
+            document.getElementById('formCelda').submit();
+        }
+
+        // Resaltar celda al pasar el mouse
+        document.querySelectorAll('.celda-disponible').forEach(td => {
+            td.addEventListener('mouseenter', function () {
+                this.style.background = '#0d6efd44';
+            });
+            td.addEventListener('mouseleave', function () {
+                this.style.background = '#e8f4fd';
+            });
+        });
+    </script>
+}

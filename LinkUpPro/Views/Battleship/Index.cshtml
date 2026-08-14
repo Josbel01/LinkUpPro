@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Battleship";
+    Layout = "_Layout";
+    var activas = ViewBag.PartidasActivas as List<LinkUpPro.Core.Application.DTOs.Battleship.PartidaDto>;
+    var historial = ViewBag.Historial as List<LinkUpPro.Core.Application.DTOs.Battleship.PartidaDto>;
+    var usuarios = ViewBag.UsuariosDict as Dictionary<string, LinkUpPro.Core.Application.DTOs.Usuario.UsuarioDto>;
+    var userId = ViewBag.UserId as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="bi bi-tsunami"></i> Battleship</h4>
+    <a asp-action="NuevaPartida" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nueva partida
+    </a>
+</div>
+
+<!-- Estadísticas -->
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">@ViewBag.TotalPartidas</div>
+                <div class="text-muted small">Total jugadas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-success">@ViewBag.Ganadas</div>
+                <div class="text-muted small">Ganadas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-2 fw-bold text-danger">@ViewBag.Perdidas</div>
+                <div class="text-muted small">Perdidas</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Partidas activas -->
+<h5 class="mb-3">Partidas activas</h5>
+@if (activas == null || !activas.Any())
+{
+    <div class="alert alert-info mb-4">No tiene partidas activas.</div>
+}
+else
+{
+    <div class="list-group shadow-sm mb-4">
+        @foreach (var p in activas)
+        {
+            var oponenteId = p.Jugador1Id == userId ? p.Jugador2Id : p.Jugador1Id;
+            usuarios!.TryGetValue(oponenteId, out var oponente);
+            var duracion = (DateTime.UtcNow - p.FechaInicio).TotalHours;
+
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-bold">vs @oponente?.NombreUsuario</div>
+                    <small class="text-muted">
+                        Iniciada: @p.FechaInicio.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        — @Math.Round(duracion, 1)h
+                    </small>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="EntrarPartida" asp-route-id="@p.Id"
+                       class="btn btn-sm btn-primary">
+                        <i class="bi bi-play-fill"></i> Entrar
+                    </a>
+                    <a asp-action="Rendirse" asp-route-id="@p.Id"
+                       class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-flag"></i> Rendirse
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Historial -->
+<h5 class="mb-3">Historial de partidas</h5>
+@if (historial == null || !historial.Any())
+{
+    <div class="alert alert-info">No tiene partidas finalizadas.</div>
+}
+else
+{
+    <div class="list-group shadow-sm">
+        @foreach (var p in historial)
+        {
+            var oponenteId = p.Jugador1Id == userId ? p.Jugador2Id : p.Jugador1Id;
+            usuarios!.TryGetValue(oponenteId, out var oponente);
+            var duracion = p.FechaFin.HasValue
+                ? (p.FechaFin.Value - p.FechaInicio).TotalHours : 0;
+            bool gane = p.GanadorId == userId;
+
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-bold">vs @oponente?.NombreUsuario</div>
+                    <small class="text-muted">
+                        @p.FechaInicio.ToLocalTime().ToString("dd/MM/yyyy") →
+                        @p.FechaFin?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        (@Math.Round(duracion, 1)h)
+                    </small>
+                    <div>
+                        <span class="badge @(gane ? "bg-success" : "bg-danger")">
+                            @(gane ? "Victoria" : "Derrota")
+                        </span>
+                        <span class="text-muted small ms-2">
+                            Ganador: @(p.GanadorId == userId ? "Yo" : oponente?.NombreUsuario)
+                        </span>
+                    </div>
+                </div>
+                <a asp-action="Resultado" asp-route-id="@p.Id"
+                   class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i> Ver resultado
+                </a>
+            </div>
+        }
+    </div>
+}

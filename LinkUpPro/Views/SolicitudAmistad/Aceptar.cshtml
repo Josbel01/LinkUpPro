@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Aceptar solicitud";
+    Layout = "_Layout";
+}
+<div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-check-circle"></i> Aceptar solicitud</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-success">
+            ¿Está seguro que desea aceptar la solicitud de amistad del usuario
+            <strong>@ViewBag.NombreUsuarioEmisor</strong>?
+        </div>
+        <div class="d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle"></i> Cancelar
+            </a>
+            <form asp-action="AceptarConfirmado" asp-route-id="@ViewBag.SolicitudId" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-lg"></i> Aceptar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

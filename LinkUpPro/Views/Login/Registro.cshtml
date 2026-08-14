@@ -1,0 +1,174 @@
+﻿@model LinkUpPro.Core.Application.ViewModels.Usuario.RegistroViewModel
+@{
+    ViewData["Title"] = "Crear cuenta";
+    Layout = "_LayoutAnonymous";
+}
+
+<div class="card shadow">
+    <div class="card-header bg-success text-white">
+        <h5 class="text-center mb-0">
+            <i class="bi bi-person-plus"></i> Crear cuenta
+        </h5>
+    </div>
+    <div class="card-body">
+
+        @if (ViewBag.HasError != null && ViewBag.HasError)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @foreach (var error in ViewBag.Errors)
+                {
+                    <p class="mb-1">@error</p>
+                }
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <form asp-controller="Login" asp-action="Registro" method="POST" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Nombre" class="form-label">Nombre</label>
+                    <input class="form-control" asp-for="Nombre" placeholder="Tu nombre" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Apellido" class="form-label">Apellido</label>
+                    <input class="form-control" asp-for="Apellido" placeholder="Tu apellido" />
+                    <span asp-validation-for="Apellido" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Telefono" class="form-label">Teléfono</label>
+                <input class="form-control" asp-for="Telefono" placeholder="809-555-1234" />
+                <span asp-validation-for="Telefono" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Correo electrónico</label>
+                <input class="form-control" asp-for="Email" placeholder="correo@ejemplo.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NombreUsuario" class="form-label">Nombre de usuario</label>
+                <input class="form-control" asp-for="NombreUsuario" placeholder="nombreusuario123" />
+                <span asp-validation-for="NombreUsuario" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Contraseña</label>
+                <div class="input-group">
+                    <input class="form-control" asp-for="Password" id="passwordReg"
+                           placeholder="Mínimo 8 caracteres" />
+                    <button class="btn btn-outline-secondary" type="button" id="togglePasswordReg">
+                        <i class="bi bi-eye" id="eyeReg"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+                <!-- Indicador de fortaleza -->
+                <div id="strengthBar" class="mt-2" style="display:none;">
+                    <div class="progress" style="height:6px;">
+                        <div id="strengthProgress" class="progress-bar" role="progressbar" style="width:0%"></div>
+                    </div>
+                    <small id="strengthText" class="fw-bold"></small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmarPassword" class="form-label">Confirmar contraseña</label>
+                <div class="input-group">
+                    <input class="form-control" asp-for="ConfirmarPassword" id="confirmPasswordReg"
+                           placeholder="Repite la contraseña" />
+                    <button class="btn btn-outline-secondary" type="button" id="toggleConfirmReg">
+                        <i class="bi bi-eye" id="eyeConfirmReg"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmarPassword" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FotoPerfilFile" class="form-label">Foto de perfil</label>
+                <input class="form-control" asp-for="FotoPerfilFile" accept=".jpg,.jpeg,.png,.webp" />
+                <span asp-validation-for="FotoPerfilFile" class="text-danger"></span>
+                <div class="form-text">Formatos permitidos: .jpg, .jpeg, .png, .webp — Máximo 5 MB.</div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <a asp-controller="Login" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left-short"></i> Volver atrás
+                </a>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-person-check"></i> Registrarse
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Toggle contraseña
+        function toggleField(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        }
+        document.getElementById('togglePasswordReg').addEventListener('click', () => toggleField('passwordReg', 'eyeReg'));
+        document.getElementById('toggleConfirmReg').addEventListener('click', () => toggleField('confirmPasswordReg', 'eyeConfirmReg'));
+
+        // Indicador de fortaleza de contraseña
+        document.getElementById('passwordReg').addEventListener('input', function () {
+            const val = this.value;
+            const bar = document.getElementById('strengthBar');
+            const progress = document.getElementById('strengthProgress');
+            const text = document.getElementById('strengthText');
+
+            if (val.length === 0) { bar.style.display = 'none'; return; }
+            bar.style.display = 'block';
+
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[A-Z]/.test(val)) score++;
+            if (/[a-z]/.test(val)) score++;
+            if (/[0-9]/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            if (score <= 2) {
+                progress.style.width = '33%';
+                progress.className = 'progress-bar bg-danger';
+                text.textContent = 'Débil';
+                text.className = 'fw-bold text-danger';
+            } else if (score <= 4) {
+                progress.style.width = '66%';
+                progress.className = 'progress-bar bg-warning';
+                text.textContent = 'Media';
+                text.className = 'fw-bold text-warning';
+            } else {
+                progress.style.width = '100%';
+                progress.className = 'progress-bar bg-success';
+                text.textContent = 'Fuerte';
+                text.className = 'fw-bold text-success';
+            }
+        });
+    </script>
+}

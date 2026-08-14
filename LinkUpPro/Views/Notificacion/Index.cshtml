@@ -1,0 +1,100 @@
+﻿@model List<LinkUpPro.Core.Application.DTOs.Notificacion.NotificacionDto>
+@{
+    ViewData["Title"] = "Notificaciones";
+    Layout = "_Layout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0"><i class="bi bi-bell"></i> Notificaciones</h4>
+    @if (Model.Any(n => !n.Leida))
+    {
+        <form asp-action="MarcarTodasLeidas" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-check2-all"></i> Marcar todas como leídas
+            </button>
+        </form>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-bell-slash"></i> No tiene notificaciones.
+    </div>
+}
+else
+{
+    <div class="list-group shadow-sm">
+        @foreach (var notif in Model)
+        {
+            <div class="list-group-item list-group-item-action @(!notif.Leida ? "border-start border-primary border-3" : "")">
+                <div class="d-flex gap-3 align-items-start">
+
+                    <!-- Foto del emisor -->
+                    @if (!string.IsNullOrEmpty(notif.EmisorFotoPerfil))
+                    {
+                        <img src="/@notif.EmisorFotoPerfil" class="rounded-circle flex-shrink-0"
+                             width="42" height="42" style="object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center
+                            justify-content-center flex-shrink-0"
+                             style="width:42px;height:42px;">
+                            <i class="bi bi-person"></i>
+                        </div>
+                    }
+
+                    <!-- Contenido -->
+                    <div class="flex-grow-1">
+                        <p class="mb-1">
+                            <strong>@notif.EmisorNombreUsuario</strong>
+                            @switch (notif.TipoNotificacion.ToString())
+                            {
+                                case "Comentario":
+                                    <span>comentó tu publicación.</span>
+                                    break;
+                                case "Respuesta":
+                                    <span>respondió tu comentario.</span>
+                                    break;
+                                case "Reaccion":
+                                    <span>reaccionó a tu publicación.</span>
+                                    break;
+                            }
+                        </p>
+                        <small class="text-muted">
+                            @notif.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </small>
+                        @if (!notif.Leida)
+                        {
+                            <span class="badge bg-primary ms-2" style="font-size:0.65rem;">Nueva</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary ms-2" style="font-size:0.65rem;">Leída</span>
+                        }
+                    </div>
+
+                    <!-- Acciones -->
+                    <div class="d-flex flex-column gap-1 flex-shrink-0">
+                        @if (!notif.Leida)
+                        {
+                            <form asp-action="MarcarLeida" asp-route-id="@notif.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-success"
+                                        title="Marcar como leída">
+                                    <i class="bi bi-check2"></i>
+                                </button>
+                            </form>
+                        }
+                        <a asp-controller="Home" asp-action="Index"
+                           class="btn btn-sm btn-outline-primary" title="Ver publicación">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Mi tablero";
+    Layout = "_Layout";
+    int partidaId = ViewBag.PartidaId;
+    var misBarcos = ViewBag.MisBarcos as
+        List<LinkUpPro.Core.Application.DTOs.Battleship.BarcoDto> ?? [];
+    var ataques = ViewBag.AtaquesRecibidos as
+        List<LinkUpPro.Core.Application.DTOs.Battleship.AtaqueDto> ?? [];
+}
+
+<h5 class="mb-3"><i class="bi bi-grid"></i> Mi tablero de posicionamiento</h5>
+
+<div class="d-flex gap-3 mb-3 small">
+    <span><span class="badge bg-primary">&#9632;</span> Mi barco</span>
+    <span><span class="badge bg-danger">&#9632;</span> Golpeado</span>
+</div>
+
+<div class="overflow-auto mb-4">
+    <table class="table table-bordered table-sm text-center"
+           style="max-width:540px;table-layout:fixed;">
+        <tbody>
+            @for (int f = 0; f < 12; f++)
+            {
+                <tr>
+                    @for (int c = 0; c < 12; c++)
+                    {
+                        bool tieneBarco = misBarcos
+                            .Any(b => b.Posiciones.Any(p => p.Fila == f && p.Columna == c));
+                        bool golpeada = ataques.Any(a => a.Fila == f && a.Columna == c);
+
+                        string bg = golpeada ? "#dc3545" : tieneBarco ? "#0d6efd" : "#e8f4fd";
+                        string icon = golpeada ? "bi-x-lg text-white"
+                            : tieneBarco ? "bi-ship text-white" : "";
+
+                        <td style="width:40px;height:40px;background:@bg;">
+                            @if (!string.IsNullOrEmpty(icon))
+                            {
+                                <i class="bi @icon" style="font-size:0.9rem;"></i>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-action="Ataque" asp-route-id="@partidaId" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left-short"></i> Volver al tablero de ataque
+</a>

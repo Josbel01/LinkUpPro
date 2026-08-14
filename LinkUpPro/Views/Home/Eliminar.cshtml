@@ -1,0 +1,36 @@
+﻿@model LinkUpPro.Core.Application.DTOs.Publicacion.PublicacionDto
+    ViewData["Title"] = "Eliminar publicación";
+    Layout = "_Layout";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="bi bi-trash"></i> Eliminar publicación</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            ¿Está seguro que desea eliminar esta publicación?
+        </div>
+
+        <div class="border rounded p-3 mb-4 bg-light">
+            <p class="mb-1"><strong>Contenido:</strong></p>
+            <p>@Model.Contenido</p>
+            <small class="text-muted">
+                Creada el @Model.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+            </small>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-x-circle"></i> Cancelar
+            </a>
+            <form asp-action="EliminarConfirmado" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Aceptar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

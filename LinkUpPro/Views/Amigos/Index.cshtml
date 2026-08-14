@@ -1,0 +1,286 @@
+﻿@model LinkUpPro.Core.Application.ViewModels.Amigos.AmigosIndexViewModel
+@{
+    ViewData["Title"] = "Amigos";
+    Layout = "_Layout";
+}
+
+<!-- Resumen -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-1 fw-bold text-primary">@Model.TotalAmigos</div>
+                <div class="text-muted">Total de amigos</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <div class="fs-1 fw-bold text-success">@Model.PublicacionesDisponibles</div>
+                <div class="text-muted">Publicaciones disponibles</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feed de publicaciones de amigos -->
+<h5 class="mb-3"><i class="bi bi-newspaper"></i> Publicaciones de amigos</h5>
+
+<!-- Filtros del feed -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get">
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <input type="text" name="TextoBusqueda" value="@Model.TextoBusqueda"
+                           class="form-control form-control-sm" placeholder="Buscar..." />
+                </div>
+                <div class="col-md-2">
+                    <select name="AmigoFiltroId" class="form-select form-select-sm">
+                        <option value="">Todos los amigos</option>
+                        @foreach (var amigo in Model.AmigosParaFiltro)
+                        {
+                            <option value="@amigo.Id"
+                                    selected="@(Model.AmigoFiltroId == amigo.Id)">
+                                @amigo.NombreUsuario
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="TipoContenidoFiltro" class="form-select form-select-sm">
+                        <option value="">Todos</option>
+                        <option value="1" selected="@(Model.TipoContenidoFiltro == 1)">Imagen</option>
+                        <option value="2" selected="@(Model.TipoContenidoFiltro == 2)">Video</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="FechaDesde"
+                           value="@Model.FechaDesde?.ToString("yyyy-MM-dd")"
+                           class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="FechaHasta"
+                           value="@Model.FechaHasta?.ToString("yyyy-MM-dd")"
+                           class="form-control form-control-sm" />
+                </div>
+            </div>
+            <div class="mt-2 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.PublicacionesAmigos.Any())
+{
+    <div class="alert alert-info mb-4">
+        @if (Model.TotalAmigos == 0)
+        {
+            <span>Todavía no tiene amigos agregados.</span>
+        }
+        else
+        {
+            <span>Sus amigos todavía no han realizado publicaciones disponibles para usted.</span>
+        }
+    </div>
+}
+
+@foreach (var pub in Model.PublicacionesAmigos)
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-start">
+            <div class="d-flex gap-2 align-items-center">
+                @if (!string.IsNullOrEmpty(pub.FotoPerfil))
+                {
+                    <a asp-action="Perfil" asp-route-id="@pub.UsuarioId">
+                        <img src="/@pub.FotoPerfil" class="rounded-circle"
+                             width="40" height="40" style="object-fit:cover;" />
+                    </a>
+                }
+                <div>
+                    <a asp-action="Perfil" asp-route-id="@pub.UsuarioId"
+                       class="fw-bold text-decoration-none">
+                        @pub.NombreCompleto
+                    </a>
+                    <div class="text-muted small">@@@pub.NombreUsuario</div>
+                    <small class="text-muted">
+                        @pub.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                    </small>
+                    @if (pub.Editada)
+                    {
+                        <span class="badge bg-secondary ms-1" style="font-size:0.7rem;">Editada</span>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <p>@pub.Contenido</p>
+
+            @if (pub.TipoContenido.ToString() == "Imagen" && !string.IsNullOrEmpty(pub.ImagenPath))
+            {
+                <img src="/@pub.ImagenPath" class="img-fluid rounded mb-3"
+                     style="max-height:400px;object-fit:cover;" />
+            }
+            else if (pub.TipoContenido.ToString() == "VideoYoutube" && !string.IsNullOrEmpty(pub.VideoId))
+            {
+                <div class="ratio ratio-16x9 mb-3" style="max-width:500px;">
+                    <iframe src="https://www.youtube.com/embed/@pub.VideoId"
+                            allowfullscreen></iframe>
+                </div>
+            }
+
+            <!-- Reacciones -->
+            <div class="d-flex gap-3 align-items-center mb-3">
+                <span><i class="bi bi-hand-thumbs-up text-success"></i> @pub.TotalMeGusta</span>
+                <span><i class="bi bi-hand-thumbs-down text-danger"></i> @pub.TotalNoMeGusta</span>
+
+                @if (pub.ReaccionActual != null)
+                {
+                    <span class="text-muted small">
+                        Tu reacción: <strong>
+                        @(pub.ReaccionActual.TipoReaccion.ToString() == "MeGusta"
+                            ? "Me gusta" : "No me gusta")
+                    </strong>
+                </span>
+                <form asp-action="EliminarReaccion" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="publicacionId" value="@pub.Id" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-x"></i> Eliminar reacción
+                    </button>
+                </form>
+            }
+                else
+            {
+                <form asp-action="Reaccionar" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="publicacionId" value="@pub.Id" />
+                    <input type="hidden" name="tipo" value="1" />
+                    <button type="submit" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-hand-thumbs-up"></i> Me gusta
+                    </button>
+                </form>
+                <form asp-action="Reaccionar" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="publicacionId" value="@pub.Id" />
+                    <input type="hidden" name="tipo" value="2" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-hand-thumbs-down"></i> No me gusta
+                    </button>
+                </form>
+            }
+        </div>
+
+        <!-- Comentarios -->
+        <hr />
+        @if (!pub.PermiteComentarios)
+        {
+            <p class="text-muted small">
+                <i class="bi bi-slash-circle"></i>
+                Los comentarios están desactivados para esta publicación.
+            </p>
+        }
+        else
+        {
+            <form asp-action="Comentar" method="post" class="mb-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="publicacionId" value="@pub.Id" />
+                <div class="input-group input-group-sm">
+                    <input type="text" name="contenido" class="form-control"
+                           placeholder="Escribe un comentario..." maxlength="500" />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </div>
+            </form>
+        }
+
+        @await Html.PartialAsync("_Comentarios", pub.Comentarios,
+            new ViewDataDictionary(ViewData)
+            {
+                ["PublicacionId"] = pub.Id,
+                ["PermiteComentarios"] = pub.PermiteComentarios,
+                ["Profundidad"] = 0
+            })
+    </div>
+</div>
+}
+
+<!-- Listado de amigos -->
+<hr class="my-4" />
+<h5 class="mb-3"><i class="bi bi-people"></i> Mis amigos</h5>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get">
+            <div class="input-group">
+                <input type="text" name="BusquedaAmigo" value="@Model.BusquedaAmigo"
+                       class="form-control" placeholder="Buscar amigo por nombre o usuario..." />
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Buscar
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Amigos.Any())
+{
+    <div class="alert alert-info">
+        @if (!string.IsNullOrWhiteSpace(Model.BusquedaAmigo))
+        {
+            <span>No se encontraron amigos que coincidan con el criterio ingresado.</span>
+        }
+        else
+        {
+            <span>Todavía no tiene amigos agregados.</span>
+        }
+    </div>
+}
+else
+{
+    <div class="list-group shadow-sm">
+        @foreach (var amigo in Model.Amigos)
+        {
+            <div class="list-group-item d-flex gap-3 align-items-center">
+                <a asp-action="Perfil" asp-route-id="@amigo.Id">
+                    @if (!string.IsNullOrEmpty(amigo.FotoPerfil))
+                    {
+                        <img src="/@amigo.FotoPerfil" class="rounded-circle"
+                             width="46" height="46" style="object-fit:cover;" />
+                    }
+                    else
+                    {
+                        <div class="rounded-circle bg-primary text-white d-flex
+                            align-items-center justify-content-center flex-shrink-0"
+                             style="width:46px;height:46px;">
+                            <i class="bi bi-person fs-5"></i>
+                        </div>
+                    }
+                </a>
+                <div class="flex-grow-1">
+                    <div class="fw-bold">@amigo.Nombre @amigo.Apellido</div>
+                    <a asp-action="Perfil" asp-route-id="@amigo.Id"
+                       class="text-muted small text-decoration-none">
+                        @@@amigo.NombreUsuario
+                    </a>
+                    <div class="text-muted small">@amigo.AmigosEnComun amigos en común</div>
+                </div>
+                <a asp-action="EliminarAmigo" asp-route-amistadId="@amigo.AmistadId"
+                   class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-person-x"></i> Eliminar amigo
+                </a>
+            </div>
+        }
+    </div>
+}

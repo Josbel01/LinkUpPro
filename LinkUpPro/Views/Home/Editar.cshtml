@@ -1,0 +1,111 @@
+﻿@model LinkUpPro.Core.Application.ViewModels.Publicacion.GuardarPublicacionViewModel
+@{
+    ViewData["Title"] = "Editar publicación";
+    Layout = "_Layout";
+    var id = Context.Request.RouteValues["id"];
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="bi bi-pencil"></i> Editar publicación</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="Editar" asp-route-id="@id" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "alert alert-danger" })
+
+            <input type="hidden" asp-for="ImagenPathActual" />
+
+            <div class="mb-3">
+                <label asp-for="Contenido" class="form-label">Contenido</label>
+                <textarea class="form-control" asp-for="Contenido" rows="4" maxlength="1000"></textarea>
+                <span asp-validation-for="Contenido" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tipo de contenido</label>
+                <div class="d-flex gap-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="TipoContenido"
+                               value="1" id="tipoImagen" />
+                        <label class="form-check-label" for="tipoImagen">
+                            <i class="bi bi-image"></i> Imagen
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="TipoContenido"
+                               value="2" id="tipoVideo" />
+                        <label class="form-check-label" for="tipoVideo">
+                            <i class="bi bi-youtube"></i> Video de YouTube
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3" id="campoImagen" style="@(Model.TipoContenido.ToString() == "Imagen" ? "" : "display:none")">
+                @if (!string.IsNullOrEmpty(Model.ImagenPathActual))
+                {
+                    <div class="mb-2">
+                        <img src="/@Model.ImagenPathActual" class="img-thumbnail" style="max-height:150px;" />
+                        <div class="form-text">Imagen actual. Selecciona una nueva para reemplazarla.</div>
+                    </div>
+                }
+                <input class="form-control" asp-for="ImagenFile" accept=".jpg,.jpeg,.png,.webp" />
+                <span asp-validation-for="ImagenFile" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3" id="campoVideo" style="@(Model.TipoContenido.ToString() == "VideoYouTube" ? "" : "display:none")">
+                <label asp-for="EnlaceYouTube" class="form-label">Enlace de YouTube</label>
+                <input class="form-control" asp-for="EnlaceYouTube"
+                       placeholder="https://www.youtube.com/watch?v=..." />
+                <span asp-validation-for="EnlaceYouTube" class="text-danger"></span>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Privacidad" class="form-label">Privacidad</label>
+                    <select class="form-select" asp-for="Privacidad">
+                        <option value="1">Solo amigos</option>
+                        <option value="2">Solo yo</option>
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" asp-for="PermiteComentarios"
+                               id="PermiteComentarios" />
+                        <label class="form-check-label" for="PermiteComentarios">
+                            Permitir comentarios
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left-short"></i> Volver atrás
+                </a>
+                <button type="submit" class="btn btn-warning">
+                    <i class="bi bi-floppy2"></i> Guardar cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('input[name="TipoContenido"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                if (this.value === '1') {
+                    document.getElementById('campoImagen').style.display = '';
+                    document.getElementById('campoVideo').style.display = 'none';
+                    document.getElementById('EnlaceYouTube').value = '';
+                } else {
+                    document.getElementById('campoVideo').style.display = '';
+                    document.getElementById('campoImagen').style.display = 'none';
+                    document.getElementById('ImagenFile').value = '';
+                }
+            });
+        });
+    </script>
+}

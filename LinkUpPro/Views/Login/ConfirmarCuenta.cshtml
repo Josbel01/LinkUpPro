@@ -1,0 +1,26 @@
+﻿@model string
+@{
+    ViewData["Title"] = "Activación de cuenta";
+    Layout = "_LayoutAnonymous";
+}
+
+<div class="card shadow text-center">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-envelope-check"></i> Activación de cuenta</h5>
+    </div>
+    <div class="card-body py-4">
+        @if (Model != null && Model.Contains("correctamente"))
+        {
+            <i class="bi bi-check-circle-fill text-success" style="font-size:3rem;"></i>
+            <p class="mt-3 text-success fw-bold">@Model</p>
+        }
+        else
+        {
+            <i class="bi bi-x-circle-fill text-danger" style="font-size:3rem;"></i>
+            <p class="mt-3 text-danger fw-bold">@Model</p>
+        }
+        <a asp-controller="Login" asp-action="Index" class="btn btn-primary mt-2">
+            <i class="bi bi-box-arrow-in-right"></i> Ir al inicio de sesión
+        </a>
+    </div>
+</div>
